@@ -1,0 +1,10 @@
+# Només es puja la web; la resta es queda en local
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/css/
+!/js/
+!/vendor/
+!/dades/
+!/recursos/

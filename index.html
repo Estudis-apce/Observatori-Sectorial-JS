@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ca" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatori del Sector APCE</title>
+<meta name="description" content="Dades de l'habitatge a Espanya, Catalunya, comarques, municipis i districtes de Barcelona. Associació de Promotors i Constructors d'Edificis de Catalunya.">
+<link rel="icon" type="image/png" href="recursos/logos/icona.png">
+<link rel="preload" href="vendor/source-sans-pro/source-sans-pro-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="dades/base.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/web.css">
+<script>try { if (localStorage.getItem('tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) { /* sense memòria */ }</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="salta" href="#pagina">Ves al contingut</a>
+<div id="web">
+  <header class="capcalera">
+    <div class="cap-fila">
+      <a class="logo" href="#/indicadors-territorials/espanya" aria-label="APCE Catalunya">
+        <img class="clar" src="recursos/logos/APCE_mod_transparent.png" alt="APCE Catalunya" width="350" height="149">
+        <img class="fosc" src="recursos/logos/APCE_mod_dark.png" alt="APCE Catalunya" width="350" height="149">
+      </a>
+      <nav class="menu" aria-label="Menú principal"></nav>
+      <div class="cap-dreta">
+        <button type="button" class="boto-icona" id="cerca" aria-label="Cerca un territori" title="Cerca un territori (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button>
+        <button type="button" class="tema" id="tema" role="switch" aria-checked="false" aria-label="Mode fosc" title="Mode clar / fosc">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <i></i>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="submenu" aria-label="Apartats" hidden></nav>
+    <div class="progres" aria-hidden="true"></div>
+  </header>
+  <main id="pagina" tabindex="-1"></main>
+</div>
+<button type="button" class="boto-amunt amagat" aria-label="Torna a dalt" title="Torna a dalt">↑</button>
+<noscript>Aquesta web necessita JavaScript.</noscript>
+</body>
+</html>
