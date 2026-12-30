@@ -23,7 +23,8 @@ function poblacio(nom) {
 /** Anys d'una comarca: només els que tenen població. */
 export function anysDemografia(g) {
   const pob = poblacio(g), [anys, triat] = anysPerTriar(`poptott_${nomPob(g)}`, { y: DT.terr_y, inici: 2016, nomesTancats: true });
-  return [anys.filter(a => esNum(pob.val('pob', a))), triat];
+  const ambDada = anys.filter(a => esNum(pob.val('pob', a)));
+  return [ambDada, ambDada.includes(triat) ? triat : ambDada.at(-1)];
 }
 const dif = v => v.map((x, i) => (i ? x - v[i - 1] : NaN)), signe = (v, d = 0) => (v >= 0 ? '+' : '') + en(v, d);
 

@@ -179,6 +179,7 @@ export function indicador(ty, t, any, col, tipus, { mensual: mens = false, alt =
   if (periodes && obert) periodes[tipus === 'level' ? 'xifra' : 'variacio'] = periodeDades(t, col, any, { unMes: tipus === 'diff', comparable: tipus === 'var' && esTrimestral(t) && !mens });
   if (tipus === 'diff' && mens) return arrod(puntAPunt(t, col, any), d);
   if (obert && mens && tipus === 'var') return arrod(variacioMensual(t, col, any), d);
+  if (obert && tipus === 'diff' && esTrimestral(t)) return NaN;      // els punts bàsics no es poden treure de la taula trimestral
   if (obert && tipus !== 'level' && esTrimestral(t)) return arrod(variacioTrimestral(t, col, any, tipus === 'var'), d);
   const s = ty.col(col), i = ty.idx.indexOf(String(any));
   if (tipus === 'level') return i >= 0 ? arrod(s[i], d) : obert ? arrod(nivellEnViu(ty, t, col, any), d) : NaN;

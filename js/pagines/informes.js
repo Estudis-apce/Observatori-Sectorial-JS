@@ -45,9 +45,10 @@ async function genera(mun) {
   try {
     const r = await (await import('../informe_pdf.js')).informe(mun);
     if (fent !== meu) return;      // mentrestant se n'ha demanat un altre
-    fent = null; if (llest) URL.revokeObjectURL(llest.adreca);
+    fent = null; const vell = llest; if (vell) URL.revokeObjectURL(vell.adreca);
     llest = { ...r, adreca: URL.createObjectURL(r.pdf) };
     if (visible === mun && $('.zona-informe')) targetaLlest($('.zona-informe'));
+    else if (vell && visible === vell.mun && $('.zona-informe')) $('.zona-informe').replaceChildren();   // el seu enllaç ja no val
   } catch (e) {
     console.error(e); if (fent !== meu) return;
     fent = null; if (visible === mun && $('.zona-informe')) $('.zona-informe').replaceChildren(el('div', { class: 'avis avis-error' }, `No s'ha pogut generar el PDF per a ${mun}. Comprova la connexió i torna-ho a provar.`));

@@ -26,7 +26,7 @@ export default {
     });
     const z = tip === TOTAL ? D.perEdicio[ed] : filtra(D.perEdicio[ed], 'tip', tip);
     subtitol(p ? TIPUS[1] : TIPUS[0]);
-    if (p) { if (z.some(f => f.lat === f.lat)) modul.mapaPunts(z, `${tip}|${ed}`); else info('No hi ha coordenades disponibles.'); fontOferta(); return; }
+    if (p) { if (z.some(f => f.lat === f.lat && f.lon === f.lon)) modul.mapaPunts(z, `${tip}|${ed}`); else info('No hi ha coordenades disponibles.'); fontOferta(); return; }
     const [camp, unitat] = INDICADORS[ind], per = new Map(), valors = {}, noms = nomsMunicipis();
     for (const f of z) { if (!per.has(f.codi)) per.set(f.codi, []); per.get(f.codi).push(f); }
     for (const [c, l] of per) valors[c] = resum(l)[camp];

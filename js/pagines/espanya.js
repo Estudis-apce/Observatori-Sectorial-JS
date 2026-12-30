@@ -132,9 +132,11 @@ const VISTES = {
     const y = Taula.de(y0.idx, 'Any', { [B]: y0.col(B), [I]: y0.sel([B]).variacio().col(B), [S]: y0.col('s'), [G]: y0.col('g') });
     subtitol('Índex de Preus al Consum (IPC)'); anyLinia(`ANY ${any}`);
     targetes(PANELLS.ipc, () => {
-      if (any === anyMax()) { // últim valor publicat de cada sèrie
+      if (any === anyMax() || !y.idx.includes(String(any))) { // últim valor publicat de cada sèrie
+        // També l'any triat que encara no té dada anual (p. ex. el 2026 amb l'any límit ja al 2027): només els seus mesos.
+        const u = m.files(d => d.startsWith(`${any}-`));
         [[I, 'Inflació (var. anual)', 1], [S, 'Inflació subjacent (var. anual)', 1], [G, 'Índex de Garantia de Competitivitat (var. anual)', 1], [R, "Índex de Referència d'Actualització de Rendes", 2]].forEach(([c, t, d]) => {
-          const i = m.col(c).findLastIndex(esNum); metrica(t, i < 0 ? NaN : arrod(m.col(c)[i], d), null, { dec: null, suf: '%', periode: i < 0 ? null : MESOS_CURTS[Number(m.idx[i].slice(5, 7)) - 1] });
+          const i = u.col(c).findLastIndex(esNum); metrica(t, i < 0 ? NaN : arrod(u.col(c)[i], d), null, { dec: null, suf: '%', periode: i < 0 ? null : MESOS_CURTS[Number(u.idx[i].slice(5, 7)) - 1] });
         });
       } else [[I, 'Inflació'], [S, 'Inflació subjacent'], [G, 'Índex de Garantia de Competitivitat']].forEach(([c, t]) => metrica(`${t} (var. anual mitjana)`, arrod(y.val(c, any), 1), null, { dec: null, suf: '%' }));
     });

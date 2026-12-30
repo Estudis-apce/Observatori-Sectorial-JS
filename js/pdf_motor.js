@@ -1,12 +1,13 @@
 // Motor del PDF: pàgines, paràgrafs, taules i gràfics vectorials. Tot es mesura en punts des de dalt a l'esquerra.
 import { ACCENT, colorsSeries, FONS, RAMPA, rampaOrdinal, TERRACOTA, BLAU, TEXT, VERD_MARCA } from './colors.js';
-import { es, esNum } from './format.js';
+import { es, esNum, fix } from './format.js';
 
 export const CM = 72 / 2.54;
 const W = 33.87 * CM, H = 19.05 * CM;                                             // panoràmica 16:9
 const X0 = 1.75 * CM + 6, AMPLE = W - 3.5 * CM - 12;                              // zona de contingut
 const DALT = 2.5 * CM + 6, BAIX = H - 1.75 * CM - 6;
 const GRIS = '#777777';
+const MENYS = 0.549;   // amplada del signe menys de Symbol
 
 export class Pdf {
   constructor(jsPDF, titol) {
@@ -17,11 +18,19 @@ export class Pdf {
   /* ---- Text ---- */
   lletra(estil, mida, color) { if (estil === 'zapf') this.d.setFont('zapfdingbats', 'normal'); else this.d.setFont('helvetica', estil); this.d.setFontSize(mida); if (color) this.d.setTextColor(color); return this; }
   /** Amplada sense interlletratge, que és com queda escrit. */
-  ample(text, estil, mida) { this.lletra(estil, mida); return this.d.getStringUnitWidth(String(text), { kerning: {} }) * mida; }
+  ample(text, estil, mida) {
+    const t = String(text);
+    if (t[0] === '−') return MENYS * mida + this.ample(t.slice(1), estil, mida);
+    this.lletra(estil, mida); return this.d.getStringUnitWidth(t, { kerning: {} }) * mida;
+  }
   text(t, x, y, estil, mida, color, { al = 'e', angle = 0 } = {}) {
     const w = al === 'e' ? 0 : this.ample(t, estil, mida) * (al === 'c' ? 0.5 : 1);
     this.lletra(estil, mida, color); const r = angle * Math.PI / 180;
-    this.d.text(String(t), x - w * Math.cos(r), y + w * Math.sin(r), angle ? { angle } : undefined);
+    let s = String(t), x0 = x - w * Math.cos(r);
+    if (s[0] === '−' && !angle) {   // Helvetica no té el signe menys: surt de la lletra Symbol
+      this.d.setFont('symbol', 'normal'); this.d.text('-', x0, y); this.lletra(estil, mida); x0 += MENYS * mida; s = s.slice(1);
+    }
+    this.d.text(s, x0, y + w * Math.sin(r), angle ? { angle } : undefined);
   }
   /** Talla un text en línies que hi càpiguen. */
   linies(text, estil, mida, ample) {
@@ -89,7 +98,7 @@ export class Pdf {
           const mig = x0 + (j + 0.5) * w, dalt = y + (h - 14 * (c.e.length + 1)) / 2;
           c.e.forEach((t, k) => this.text(t, mig, dalt + 8 + 14 * k, 'bold', 8, VERD_MARCA, { al: 'c' }));
           const yv = dalt + 8 + 14 * c.e.length, wv = this.ample(c.v, 'bold', 13), igual = Math.abs(c.d) < 0.05, puja = c.d > 0, color = igual ? '#777777' : puja ? '#1b7f3a' : '#b00020';      // un canvi que arrodonit és 0,0 % ni puja ni baixa
-          const pct = esNum(c.d) ? ` ${es(Math.abs(c.d), 1)}%` : '', sig = igual ? this.ample('=', 'normal', 11) : 9.81, wp = pct ? 3.06 + sig + this.ample(pct, 'normal', 11) : 0; let x = mig - (wv + wp) / 2;
+          const pct = esNum(c.d) ? ` ${fix(Math.abs(c.d), 1).replace('.', ',')}%` : '', sig = igual ? this.ample('=', 'normal', 11) : 9.81, wp = pct ? 3.06 + sig + this.ample(pct, 'normal', 11) : 0; let x = mig - (wv + wp) / 2;
           this.text(c.v, x, yv, 'bold', 13, TEXT); x += wv + 3.06;
           if (pct) { this.text(igual ? '=' : puja ? 's' : 't', x, yv, igual ? 'normal' : 'zapf', 11, color); this.text(pct, x + sig, yv, 'normal', 11, color); }
         });

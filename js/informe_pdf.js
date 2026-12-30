@@ -16,6 +16,9 @@ const segur = fn => { try { return fn(); } catch { return null; } };
 const parell = (q, y, geo, prefixos, noms) => { const c = prefixos.map(p => p + geo); return [trimestral(q, c, noms, INI), anual(y, c, noms, INI, topAnual(c[0], y, q))]; };
 const preusDe = (q, y, geo) => [trimestral(q, ['prvivt_', 'prvivs_', 'prvivn_'].map(p => p + geo), PREU, INI).zerosBuits(), preusAnuals(y, q, geo, PREU, INI)];
 /** Les taules d'un altre territori per comparar-les. */
+/** «de la Selva», «d'Osona», «de l'Anoia»...: no sempre «del». */
+const deComarca = c => (c === 'Osona' ? "d'" : ['Alt Camp', 'Alt Empordà', 'Alt Penedès', 'Alt Urgell', 'Alta Ribagorça', 'Anoia', 'Urgell'].includes(c) ? "de l'"
+  : ['Cerdanya', 'Conca de Barberà', 'Garrotxa', 'Noguera', "Ribera d'Ebre", 'Segarra', 'Selva', 'Terra Alta', "Val d'Aran"].includes(c) ? 'de la ' : c === 'Garrigues' ? 'de les ' : 'del ') + c;
 const taules = (q, y, geo) => ({ prod: parell(q, y, geo, ['iniviv_', 'finviv_'], [I, F]), compra: parell(q, y, geo, ['trvivt_', 'trvivs_', 'trvivn_'], COMPRA), preu: preusDe(q, y, geo), llog: parell(q, y, geo, ['trvivalq_', 'pmvivalq_'], LLOG) });
 
 const TRAMS = [['50', 'fins a 50m2'], ['5175', 'entre 51m2 i 75 m2'], ['76100', 'entre 76m2 i 100m2'], ['101125', 'entre 101m2 i 125m2'], ['126150', 'entre 126m2 i 150m2'], ['150', 'de més de 150m2']];
@@ -108,7 +111,7 @@ export async function contingut(mun) {
   const escriu = (v, i) => (esNum(v) ? es(v) + (COMP[i][4] ? '' : ' €') : 'n/d'), curs = anys.some(a => a > T) ? " Les xifres de l'any en curs són acumulades dels trimestres publicats fins ara." : '';
   const compara = (nom, t) => ({ cols: [mun, nom, 'Comparativa'], files: COMP.map((c, i) => {
     const a = valor(propi, i), b = valor(t, i), dif = a - b;
-    return [etiqueta(i), escriu(a, i), escriu(b, i), c[4] ? (esNum(a) && b ? `${es(a / b * 100, 1)}%` : 'n/d') : esNum(dif) ? `${dif >= 0 ? '+' : '–'}${es(Math.abs(dif))} €` : 'n/d'];
+    return [etiqueta(i), escriu(a, i), escriu(b, i), c[4] ? (esNum(a) && b ? `${fix(a / b * 100, 1).replace('.', ',')}%` : 'n/d') : esNum(dif) ? `${dif >= 0 ? '+' : '−'}${es(Math.abs(dif))} €` : 'n/d'];
   }) });
   const items = [], pes = x => `A «Comparativa»: pes del municipi ${x} (%) a producció/compravendes, o diferència en € a preus/lloguer.${curs}`;
   const afegeix = (t, nom, titol, sub, salt) => { if (t) items.push(...(salt ? ['salt'] : []), { titol, sub, taula: compara(nom, t) }); };
@@ -116,8 +119,8 @@ export async function contingut(mun) {
     `Mitjana/suma del conjunt de tots els municipis de la província de ${d.prov}, incloent-hi la capital. ${pes('sobre el conjunt provincial')}`);
   if (d.capital) afegeix(segur(() => taules(q, y, d.capital)), `${d.capital} (capital)`, `Comparativa de ${mun} amb la capital de província (${d.capital})`,
     `Dades específiques del municipi capital (${d.capital}), no del conjunt de la província. ${pes('respecte a la capital')}`);
-  if (d.comarca) afegeix(segur(() => taules(DT.terr, DT.terr_y, d.comarca)), `Comarca del ${d.comarca}`, `Comparativa de ${mun} amb la comarca del ${d.comarca}`,
-    `Mitjana/suma del conjunt de tots els municipis de la comarca del ${d.comarca}, incloent-hi ${mun}. ${pes('sobre el conjunt comarcal')}`, true);
+  if (d.comarca) afegeix(segur(() => taules(DT.terr, DT.terr_y, d.comarca)), `Comarca ${deComarca(d.comarca)}`, `Comparativa de ${mun} amb la comarca ${deComarca(d.comarca)}`,
+    `Mitjana/suma del conjunt de tots els municipis de la comarca ${deComarca(d.comarca)}, incloent-hi ${mun}. ${pes('sobre el conjunt comarcal')}`, true);
   const veins = d.propers.map(m => [m, m === mun ? propi : segur(() => taules(q, y, m))]).filter(x => x[1]);
   items.push('salt', { titol: `Comparativa de ${mun} amb els municipis més propers`, taula: { cols: veins.map(x => x[0]), files: COMP.map((c, i) => [etiqueta(i), ...veins.map(([, t]) => escriu(valor(t, i), i))]) },
     sub: `Els municipis es trien per proximitat geogràfica real (distància entre centroides) entre els que tenen informe, no necessàriament de la mateixa comarca. Tots els municipis es comparen per a l'any que indica cada fila.${curs}` });

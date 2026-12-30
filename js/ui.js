@@ -75,6 +75,8 @@ export function canvia(clau, valor, { r = null, nou = true, focus = clau } = {})
 /** Valor triat d'un control: el recordat si encara és a la llista; si no, el per defecte. */
 export function triat(clau, valors, defecte = valors[0]) {
   const v = llegeix(clau, valors, defecte);
+  // Si la tria recordada ja no és a la llista, es queda la que es veu (com la web en Streamlit).
+  if (estat[clauDe(clau)] !== undefined && valors.length && !valors.some(x => slug(x) === estat[clauDe(clau)])) estat[clauDe(clau)] = slug(v);
   registre.set(clau, { valor: slug(v), defecte: slug(defecte), regio: regioActual });
   return v;
 }

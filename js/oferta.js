@@ -3,7 +3,7 @@
 import { colorsSeries, TERRACOTA, TOTAL } from './colors.js';
 import { base, json } from './dades.js';
 import { FONTS } from './fonts.js';
-import { arrod, es, esc, esNum, nomNatural, num } from './format.js';
+import { arrod, es, esc, esNum, nomNatural, num, rodoPy } from './format.js';
 import { grafic } from './grafics.js';
 import { carregaLeaflet, mapaDegradat } from './mapa.js';
 import { Vista, mitjana } from './taula.js';
@@ -163,7 +163,7 @@ export function targetesEvolucio(D, nivell, g, periodes) {
   const r = indicadors(D, nivell, g, periodes, true), val = (t, v) => r[t][v].map(x => (x > 0 || (x === 0 && v === V_UNI) ? x : null)), txt = (v, d, u) => (v === null ? '—' : nd(v, d) + u);
   const pastilla = ([abans, ara]) => {
     if (!abans || ara === null) return '';
-    const v = arrod((ara / abans - 1) * 100, 1), [c, f] = v > 0 ? ['ot-puja', '▲'] : v < 0 ? ['ot-baixa', '▼'] : ['ot-igual', '='];
+    const v = rodoPy((ara / abans - 1) * 100), [c, f] = v > 0 ? ['ot-puja', '▲'] : v < 0 ? ['ot-baixa', '▼'] : ['ot-igual', '='];
     return `<span class="ot-var ${c}">${f} ${nd(Math.abs(v))} %</span>`;
   };
   const presents = [['HABITATGES PLURIFAMILIARS', 'Plurifamiliars'], ['HABITATGES UNIFAMILIARS', 'Unifamiliars']].filter(([t]) => val(t, V_UNI).some(v => v > 0)), sub = presents.length === 1 ? `<small>${presents[0][1]}</small>` : '';

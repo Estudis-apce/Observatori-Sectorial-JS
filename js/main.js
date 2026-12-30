@@ -97,6 +97,8 @@ function obre(tries, y = 0) {
   ui.tancaPanell(); arrel.inert = true;      // els controls de la pàgina que se'n va ja no responen
   pintaMenus(a); return mostra({ y });
 }
+// «Ves al contingut»: porta el focus al contingut sense tocar l'adreça (#pagina es llegiria com una secció).
+$('.salta').addEventListener('click', e => { e.preventDefault(); arrel.tabIndex = -1; arrel.focus({ preventScroll: true }); arrel.scrollIntoView(); });
 addEventListener('popstate', e => obre(e.state && e.state.tries, e.state ? e.state.y : 0));
 let espera; addEventListener('scroll', () => {
   $('.boto-amunt').classList.toggle('amagat', scrollY <= 300);

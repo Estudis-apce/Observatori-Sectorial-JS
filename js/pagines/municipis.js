@@ -46,7 +46,8 @@ export default {
 const VARIABLES = [[3, 'Preu de venda per m² útil (€)'], [2, "Preu mitjà de venda de l'habitatge (€)"], [1, 'Superfície mitjana (m² útils)'], [0, 'Unitats']], TIPOLOGIES = [[2, 'HABITATGES PLURIFAMILIARS'], [1, 'HABITATGES UNIFAMILIARS'], [0, 'TOTAL HABITATGES']];
 /** Preus de l'obra nova en venda del municipi, a sota dels preus de les compravendes. */
 function oferta(mun, d) {
-  const anys = Object.keys(d || {}).filter(a => Number(a) >= base.any_tancat && Number(a) <= base.any_max);
+  // Els anys són els de l'edició publicada de l'oferta, no els dels indicadors.
+  const edicio = base.oferta.periodes.map(p => p.slice(0, 4)), anys = Object.keys(d || {}).filter(a => edicio.includes(a));
   if (!anys.length) return;
   const cols = TIPOLOGIES.filter(([t]) => anys.some(a => d[a][t])).flatMap(([t, nt]) => VARIABLES.map(([v, nv]) => ({ t, v, c: [nt, nv] })));
   subtitol(`Estudi d'Oferta de Nova Construcció (APCE). Municipi de ${mun.split(',')[0].trim()}`);

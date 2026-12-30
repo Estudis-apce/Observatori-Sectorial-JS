@@ -35,6 +35,8 @@ export function parell(v) { // rint: el ,5 exacte va al parell
 }
 /** Arrodoniment de numpy (multiplica, arrodoneix i divideix). */
 export const arrod = (x, d = 0) => (Number.isFinite(x) ? parell(x * 10 ** d) / 10 ** d : x);
+/** round() de Python (no el de numpy): arrodoneix el valor binari exacte; l'empat exacte, al parell. */
+export const rodoPy = (x, d = 1) => (!Number.isFinite(x) ? x : Number.isInteger(x * 4) && !Number.isInteger(x * 2) && d === 1 ? arrod(x, d) : Number(x.toFixed(d)));
 /** Com escriu Python un decimal: 12 -> «12.0». */
 export const pyText = x => (Number.isNaN(x) ? 'nan' : !Number.isFinite(x) ? (x > 0 ? 'inf' : '-inf') : Number.isInteger(x) ? x + '.0' : String(x));
 
@@ -44,7 +46,7 @@ export const aEs = s => String(s).replace(/-?\d[\d.,]*/g, m => m.replace(/[.,]/g
 export const en = (x, d = 0) => es(x, d).replace(/[.,]/g, c => (c === ',' ? '.' : ','));
 
 export const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const senseAccents = t => String(t).normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase();
+export const senseAccents = t => String(t).replace(/[’‘´]/g, "'").normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase();
 export const norma = t => senseAccents(t).replace(/[^a-z0-9]+/g, '');
 export const interval = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
